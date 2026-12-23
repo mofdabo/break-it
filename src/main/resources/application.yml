@@ -1,0 +1,25 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+spring:
+  application.name: break-it
+  threads.virtual.enabled: true
+  mvc:
+    async.request-timeout: 70s
+    problemdetails.enabled: true
+springdoc:
+  swagger-ui.path: /docs
+  api-docs.path: /openapi
+
+break-it:
+  call-timeout: 1500ms    # how long we wait for a system to answer
+  slow-reply: 2500ms      # how long a slow system takes the first time it sees a request
+  first-wait: 1s          # wait after the first failure, doubled after each one
+  failures-to-open: 4     # after this many failures in a row, stop calling the system
+  open-for: 5s            # how long to leave a failing system alone before one trial call
+  lease: 10s              # how long a worker may hold a step before another can take it
+  stream-for: 55s         # how long one live-update connection lasts
+  visitor-hourly-limit: 30
+  total-hourly-limit: 400
+  max-streams: 50

@@ -33,6 +33,7 @@ class ApiTest {
 
         assertThat(events.headers().firstValue("content-type")).hasValueSatisfying(
                 type -> assertThat(type).startsWith("text/event-stream"));
+        assertThat(events.headers().firstValue("cache-control")).hasValue("no-cache, no-transform");
         assertThat(events.body()).contains("\"status\":\"RUNNING\"").contains("CALLING").contains("\"status\":\"DONE\",\"steps\"");
         assertThat(get("/api/totals").body()).contains("\"chargedTwice\":0");
     }

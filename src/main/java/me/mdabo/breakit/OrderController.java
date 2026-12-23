@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import java.util.Map;
 import java.util.UUID;
 import me.mdabo.breakit.OutsideSystem.Mode;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -68,11 +69,13 @@ class OrderController {
     @Operation(summary = "Work on an order and watch it live",
             description = "Server-sent events. Each one is the whole order. A parked order is picked up again.")
     @GetMapping(path = "/visitors/{visitor}/orders/{orderId}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    SseEmitter watch(@PathVariable UUID visitor, @PathVariable UUID orderId) {
+    ResponseEntity<SseEmitter> watch(@PathVariable UUID visitor, @PathVariable UUID orderId) {
         if (store.find(visitor, orderId).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No such order");
         }
-        return stream.open(visitor, orderId);
+        // "no-transform" stops a server in between from holding updates back to compress them.
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-cache, no-transform")
+                .body(stream.open(visitor, orderId));
     }
 
     @Operation(summary = "Break or fix a system")
